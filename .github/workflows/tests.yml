@@ -7,6 +7,8 @@ jobs:
   tests:
     name: Default Perl on Ubuntu
     runs-on: ubuntu-latest
+    container:
+      image: perl:5.42-trixie
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y 7zip
