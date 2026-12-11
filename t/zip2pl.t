@@ -39,8 +39,9 @@ use charnames ':full';
 use MIME::Base64 'decode_base64';
 
 use Test::More tests=>13;
-use Test::Perl::Critic -severity=>3, -verbose=>9,
-	-exclude => [];
+use Test::Perl::Critic
+	-profile=>dir($FindBin::Bin)->file('perlcriticrc')->stringify,
+	-verbose=>9, -exclude => [];
 use Test::Pod;
 
 my $ZIP2PL = dir($FindBin::Bin)->parent->file('zip2pl');

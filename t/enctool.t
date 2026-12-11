@@ -38,8 +38,9 @@ use Cwd 'getcwd';
 use FindBin;
 use IPC::Run3::Shell ':FATAL';
 
-use Test::Perl::Critic -severity=>3, -verbose=>9,
-	-exclude => [];
+use Test::Perl::Critic
+	-profile=>Path::Class::Dir->new($FindBin::Bin)->file('perlcriticrc')->stringify,
+	-verbose=>9, -exclude => [];
 use Test::Pod;
 
 my $ENCTOOL = Path::Class::Dir->new($FindBin::Bin)->parent
@@ -194,28 +195,31 @@ END_OUT
 like enctool("--encodings=ascii,latin9,cp1252", '-fg', '-N', 'latin9.txt'), qr{
 \A \Qlatin9.txt:
     Encode::Guess could not decide: \E
+		(?: \QEncodings too ambiguous: \E )?
 		(?: \Qiso-8859-15 or cp1252\E | \Qcp1252 or iso-8859-15\E ) \Q
     file(1) thinks it is "iso-8859-1", added to list of tests
     Valid ISO-8859-15, LF\E \Z
 }xms, '--use-file and --encode-guess';
-## use critic
 
-is enctool("--encodings=$encodings",'--full-file','--ignore-plain','-NKHl', @files), <<'END_OUT', '--full-file and --ignore-plain';
-latin1.txt: Valid ISO-8859-1, LF; file(1): ISO-8859 text
+# the "with no line terminators" on macroman.txt is for `file` versions 5.45–5.47
+like enctool("--encodings=$encodings",'--full-file','--ignore-plain','-NKHl', @files),
+qr{\A
+\Qlatin1.txt: Valid ISO-8859-1, LF; file(1): ISO-8859 text
 latin9.txt: Valid ISO-8859-1, LF; file(1): ISO-8859 text
 latinctl.txt: Valid MacRoman, no CR or LF; file(1): Non-ISO extended-ASCII text, with no line terminators
 cp1252.txt: Valid CP1252, CRLF; file(1): Non-ISO extended-ASCII text, with CRLF line terminators
-macroman.txt: Valid MacRoman, CR; file(1): Non-ISO extended-ASCII text, with CR line terminators
+macroman.txt: Valid MacRoman, CR; file(1): Non-ISO extended-ASCII text, with \E(?:CR|no)\Q line terminators
 shiftjis.txt: Valid MacRoman, LF; file(1): Non-ISO extended-ASCII text
 koi8r.txt: Valid ISO-8859-1, LF; file(1): ISO-8859 text
 gsm0338.txt: Valid gsm0338, LF; file(1): data
 ebcdic.txt: Valid posix-bc, LF; file(1): EBCDIC text, with NEL line terminators
-utf-8.txt: Valid CP1252, LF; file(1): UTF-8 Unicode text
+utf-8.txt: Valid CP1252, LF; file(1): \E (?: \QUTF-8 Unicode text\E | \QUnicode text, UTF-8 text\E ) \Q
 utf-16be.txt: Valid UTF-16BE, LF; file(1): data
 utf-16le.txt: Valid UTF-16LE, LF; file(1): data
 utf-32be.txt: Valid UTF-32BE, LF; file(1): data
-utf-32le.txt: Valid UTF-32LE, LF; file(1): data
-END_OUT
+utf-32le.txt: Valid UTF-32LE, LF; file(1): data\E
+\Z}xms, '--full-file and --ignore-plain';
+## use critic
 
 is enctool('-upN', 'ascii.txt', 'utf-8.txt', 'cp1252.txt'), <<'END_OUT', '--ignore-plain and --ignore-utf-8';
 cp1252.txt: Valid CP1252, CRLF

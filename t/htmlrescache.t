@@ -51,7 +51,9 @@ use IPC::Run3::Shell 0.56
 my $TEMPDIR = Path::Class::tempdir(CLEANUP=>1);
 note "Working in $TEMPDIR";
 chdir $TEMPDIR or die "chdir $TEMPDIR: $!";
-git 'init';
+git 'init', '--initial-branch=main';
+git 'config', '--local', 'user.email', 'test@example.com';
+git 'config', '--local', 'user.name', 'Just for test';
 
 # set up test files
 my $TESTHTML = <<'END_HTML';
@@ -85,7 +87,7 @@ git 'add', $gitattrfile, $testfile1, $testfile2;
 git 'commit', '-qm', 'foo';
 $testfile1->remove;
 $testfile2->remove;
-git 'checkout', '-f', $testfile1, $testfile2;
+git 'checkout', '-qf', $testfile1, $testfile2;
 
 # check smudged files
 my $smudged_one = <<'END_HTML';

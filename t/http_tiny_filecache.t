@@ -8,8 +8,9 @@ use Config;
 use Digest::SHA qw/sha256_hex/;
 use File::Temp qw/tempfile tempdir/;
 use Test::More;
-use Test::Perl::Critic -severity=>3, -verbose=>9,
-	-exclude => [];
+use Test::Perl::Critic
+	-profile=>catfile($FindBin::Bin,'perlcriticrc'),
+	-verbose=>9, -exclude => [];
 use Test::Pod;
 
 =head1 SYNOPSIS

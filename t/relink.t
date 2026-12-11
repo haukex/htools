@@ -30,14 +30,15 @@ along with this program. If not, see L<http://www.gnu.org/licenses/>.
 
 =cut
 
+use FindBin;
+use File::Spec::Functions qw/ file_name_is_absolute rel2abs catfile /;
 use Test::More;
-use Test::Perl::Critic -severity=>3, -verbose=>9,
+use Test::Perl::Critic -profile=>catfile($FindBin::Bin,'perlcriticrc'),
+	-verbose=>9,
 	-exclude => ['ProhibitExcessMainComplexity','ProhibitMixedBooleanOperators'];
 use Test::Pod;
 
 use Carp;
-use FindBin;
-use File::Spec::Functions qw/ file_name_is_absolute rel2abs /;
 use File::Basename 'fileparse';
 use File::Temp qw/ tempdir /;
 use File::Path 'make_path';
